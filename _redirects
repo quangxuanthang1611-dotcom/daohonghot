@@ -1,0 +1,3 @@
+# Mọi đường dẫn như /giai-tri, /the-thao... đều trả về index.html
+# (file có thật như ảnh, CSS, JS vẫn được trả bình thường)
+/*    /index.html    200
