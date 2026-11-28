@@ -1,20 +1,34 @@
 # Đảo Hóng Hớt — hướng dẫn nhanh
 
-## Thêm tin mới mỗi ngày
-1. Chép ảnh vào thư mục `img/` (nên đặt tên không dấu, không khoảng trắng, ví dụ `2026-11-29-tai-nan.jpg`).
-2. Mở `js/news.js`, copy một khối `{ ... },` rồi dán lên đầu danh sách và sửa nội dung.
-3. Lưu file, bấm Commit trên GitHub (hoặc kéo thả lên Netlify) → web tự cập nhật.
+Web chạy trên **Cloudflare Pages**: https://daohonghot.pages.dev
+
+## Đăng tin mỗi ngày
+1. Mở **https://daohonghot.pages.dev/admin** → đăng nhập bằng GitHub.
+2. Bấm **Tin tức → Tạo mới**, điền tiêu đề, chọn chuyên mục, tải ảnh, dán link.
+3. Bấm **Lưu / Đăng**. Khoảng 1 phút sau tin lên web.
+
+Người phụ đăng tin: cần tài khoản GitHub và được mời vào repo
+(GitHub → repo daohonghot → Settings → Collaborators → Add people).
+
+## Sửa code trên máy (giao diện, chuyên mục…)
+1. **Trước khi sửa:** GitHub Desktop → **Fetch origin → Pull origin** (lấy tin mới về máy).
+2. Sửa bằng VS Code, lưu.
+3. GitHub Desktop → ghi Summary → **Commit to main → Push origin**.
 
 ## Các file
-| File | Dùng để |
+| File / thư mục | Dùng để |
 |---|---|
-| `js/news.js` | Danh sách tin — **sửa hằng ngày** |
+| `content/tin/` | Mỗi tin một file — do trang /admin tạo, **không cần sửa tay** |
+| `img/uploads/` | Ảnh tải lên từ trang /admin |
 | `js/config.js` | Chuyên mục, link nhóm, link mạng xã hội |
-| `index.html` | Nội quy nhóm, trang Hướng dẫn, trang Hỏi đáp (sửa chữ trực tiếp) |
+| `index.html` | Nội quy nhóm, trang Hướng dẫn, Hỏi đáp (sửa chữ trực tiếp) |
 | `css/style.css` | Giao diện, màu sắc |
-| `js/app.js` | Phần xử lý — bình thường không cần đụng |
-| `_redirects` | Giúp các link `/giai-tri`, `/the-thao`... chạy được trên Netlify |
+| `admin/config.yml` | Cấu hình trang quản trị (các ô trong form đăng tin) |
+| `js/app.js`, `scripts/`, `functions/` | Phần xử lý — bình thường không cần đụng |
+| `js/news.js` | **Tự sinh** khi deploy — đừng sửa tay |
+
+Nếu đổi chuyên mục trong `js/config.js`, nhớ đổi cả danh sách trong `admin/config.yml`.
 
 ## Xem thử trên máy
-Bấm đúp `index.html` là xem được (đường dẫn sẽ có dạng `index.html#/giai-tri`).
-Trên Netlify đường dẫn sẽ đẹp: `daohonghot.netlify.app/giai-tri`.
+Bấm đúp `index.html` hoặc Live Server. Tin trên máy có thể cũ hơn web thật —
+muốn cập nhật thì (nếu có cài Node) chạy: `node scripts/build.mjs --local`.

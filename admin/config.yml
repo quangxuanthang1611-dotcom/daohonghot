@@ -1,0 +1,106 @@
+# =====================================================================
+# CẤU HÌNH TRANG QUẢN TRỊ (/admin)
+# =====================================================================
+
+backend:
+  name: github
+  repo: quangxuanthang1611-dotcom/daohonghot   # tài khoản/tên repo trên GitHub
+  branch: main
+  base_url: https://daohonghot.pages.dev      # địa chỉ web trên Cloudflare
+  auth_endpoint: api/auth                       # phần đăng nhập (functions/api/auth.js)
+  commit_messages:
+    create: "Đăng tin: {{slug}}"
+    update: "Sửa tin: {{slug}}"
+    delete: "Xóa tin: {{slug}}"
+    uploadMedia: "Tải ảnh: {{path}}"
+    deleteMedia: "Xóa ảnh: {{path}}"
+
+site_url: https://daohonghot.pages.dev
+display_url: https://daohonghot.pages.dev
+logo_url: /img/logo.jpg
+
+# Ảnh tải lên được lưu vào img/uploads
+media_folder: img/uploads
+public_folder: /img/uploads
+
+# Tự nén ảnh khi tải lên (ảnh điện thoại 5MB -> vài trăm KB)
+media_libraries:
+  default:
+    config:
+      max_file_size: 15000000
+      transformations:
+        raster_image:
+          format: webp
+          quality: 82
+          width: 1200
+          height: 1200
+
+collections:
+  - name: tin
+    label: Tin tức
+    label_singular: Tin
+    description: Mỗi tin là một thẻ trên trang chủ. Bấm "Đăng" là khoảng 1 phút sau tin lên web.
+    folder: content/tin
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    identifier_field: tieude
+    summary: "{{ngay | date('DD/MM/YYYY HH:mm')}} · {{tieude}}"
+    sortable_fields:
+      fields: [ngay, tieude, chuyenmuc]
+      default:
+        field: ngay
+        direction: descending
+    view_filters:
+      - { label: Tin nổi bật, field: chuyenmuc, pattern: tin-noi-bat }
+      - { label: Mạng xã hội, field: chuyenmuc, pattern: mang-xa-hoi }
+      - { label: Giao thông, field: chuyenmuc, pattern: giao-thong }
+      - { label: Thể thao, field: chuyenmuc, pattern: the-thao }
+      - { label: Giải trí, field: chuyenmuc, pattern: giai-tri }
+      - { label: Đời sống, field: chuyenmuc, pattern: doi-song }
+      - { label: Đang ở ô nổi bật, field: noibat, pattern: true }
+    fields:
+      - label: Tiêu đề
+        name: tieude
+        widget: string
+      - label: Chuyên mục
+        name: chuyenmuc
+        widget: select
+        options:
+          - { label: Tin nổi bật, value: tin-noi-bat }
+          - { label: Mạng xã hội, value: mang-xa-hoi }
+          - { label: Giao thông, value: giao-thong }
+          - { label: Thể thao, value: the-thao }
+          - { label: Giải trí, value: giai-tri }
+          - { label: Đời sống, value: doi-song }
+      - label: Ảnh
+        name: anh
+        widget: image
+        hint: Ảnh sẽ tự được nén nhỏ khi tải lên.
+      - label: Link bài gốc
+        name: link
+        widget: string
+        required: false
+        hint: Link Facebook / báo… Để trống nếu chưa có.
+        pattern: ['^$|^https?://', 'Link phải bắt đầu bằng http:// hoặc https://']
+      - label: Ngày giờ đăng
+        name: ngay
+        widget: datetime
+        format: YYYY-MM-DD HH:mm
+        date_format: DD/MM/YYYY
+        time_format: HH:mm
+        picker_utc: false
+        default: "{{now}}"
+      - label: Tóm tắt
+        name: tomtat
+        widget: text
+        required: false
+        hint: 1–2 câu, hiện dưới tiêu đề. Không bắt buộc.
+      - label: Đưa lên ô nổi bật đầu trang
+        name: noibat
+        widget: boolean
+        required: false
+        default: false
+        hint: Chỉ tin nổi bật MỚI NHẤT được hiện ở ô to.
