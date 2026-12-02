@@ -221,6 +221,7 @@
     e.preventDefault();
     closeDrawer();
     closeSupport();
+    closeCats();
     go(a.dataset.route);
   });
   window.addEventListener("popstate", render);
@@ -250,7 +251,7 @@
     `<a class="${cls}" href="${hrefFor("")}" data-route="">Trang chủ</a>` +
     CATEGORIES.map((c) => `<a class="${cls}" style="--accent:${c.mau}" href="${hrefFor(c.slug)}" data-route="${c.slug}">${escapeHtml(c.ten)}</a>`).join("");
 
-  $("#catBar").innerHTML = navLinks("cat-link");
+  $("#catBar").innerHTML = navLinks("drawer-link");
   $("#drawerNav").innerHTML = navLinks("drawer-link");
   $("#footerCats").innerHTML = CATEGORIES.map((c) => `<li><a href="${hrefFor(c.slug)}" data-route="${c.slug}">${escapeHtml(c.ten)}</a></li>`).join("");
   $("#footerSocials").innerHTML = SOCIALS.map((s) => `<li><a href="${escapeHtml(s.link)}" target="_blank" rel="noopener">${escapeHtml(s.ten)} ↗</a></li>`).join("");
@@ -264,6 +265,17 @@
   $("#openDrawer").addEventListener("click", () => drawer.showModal());
   $("#closeDrawer").addEventListener("click", closeDrawer);
   drawer.addEventListener("click", (e) => { if (e.target === drawer) closeDrawer(); });
+
+  // Tiêu đề "Tin tức" -> xổ / thu danh sách chuyên mục
+  const catToggle = $("#catToggle"), catPanel = $("#catPanel");
+  function closeCats() { catPanel.hidden = true; catToggle.setAttribute("aria-expanded", "false"); }
+  catToggle.addEventListener("click", (e) => {
+    e.stopPropagation();
+    catPanel.hidden = !catPanel.hidden;
+    catToggle.setAttribute("aria-expanded", String(!catPanel.hidden));
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".cat-wrap")) closeCats(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !catPanel.hidden) { closeCats(); catToggle.focus(); } });
 
   const supportBtn = $("#supportBtn"), supportMenu = $("#supportMenu");
   function closeSupport() { supportMenu.hidden = true; supportBtn.setAttribute("aria-expanded", "false"); }

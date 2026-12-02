@@ -59,9 +59,17 @@
       </div>
     </div>
 
-    <!-- Thanh chuyên mục (tự sinh từ config.js) -->
+    <!-- Tiêu đề "Tin tức": bấm vào để xổ danh sách chuyên mục (tự sinh từ config.js) -->
     <nav class="cat-bar" aria-label="Chuyên mục">
-      <div class="wrap cat-scroll" id="catBar"></div>
+      <div class="wrap cat-wrap">
+        <button class="cat-toggle" id="catToggle" aria-expanded="false" aria-controls="catPanel">
+          <span>Tin tức</span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="cat-panel" id="catPanel" hidden>
+          <div class="drawer-nav" id="catBar"></div>
+        </div>
+      </div>
     </nav>
   </header>
 
