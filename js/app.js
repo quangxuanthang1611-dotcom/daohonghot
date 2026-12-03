@@ -172,6 +172,88 @@
     app.append($("#page-" + id).content.cloneNode(true));
   }
 
+  /* ---------- Tài khoản Premium (dữ liệu: js/premium.js) ---------- */
+  const PM = typeof PREMIUM !== "undefined" ? PREMIUM : [];
+  const pmMap = Object.fromEntries(PM.map((p) => [p.slug, p]));
+  const priceNum = (g) => +String(g || "").split("/")[0].replace(/\D/g, "") || 0;
+  const fmtPrice = (n) => n.toLocaleString("vi-VN") + "đ";
+
+  function pmVars(p) {
+    const t = p.theme || {};
+    return `--pm-bg:${t.bg || "#234E70"};--pm-fg:${t.fg || "#fff"};--pm-accent:${t.accent || "#fff"};` +
+      `--pm-accent-text:${t.accentText || "#fff"};--pm-panel:${t.panel || "rgba(255,255,255,.1)"};` +
+      `--pm-muted:${t.muted || "rgba(255,255,255,.7)"};--pm-border:${t.border || "transparent"}`;
+  }
+  const pmStatus = (p) => `<span class="pm-status ${p.conhang ? "in" : "out"}">${p.conhang ? "Còn hàng" : "Hết hàng"}</span>`;
+
+  function pagePremium() {
+    document.title = "Tài khoản Premium | Đảo Hóng Hớt";
+    app.innerHTML = `
+      <div class="pm-head">
+        <h1>⭐ Tài khoản Premium</h1>
+        <p class="muted">Chọn loại tài khoản để xem chi tiết các gói và giá.</p>
+      </div>
+      <div class="pm-grid">${PM.map((p) => {
+        const min = Math.min(...(p.goi || []).map((g) => priceNum(g.gia)).filter(Boolean));
+        return `
+        <a class="pm-card ${p.conhang ? "" : "is-out"}" style="${pmVars(p)}" href="${hrefFor("tai-khoan-premium/" + p.slug)}" data-route="tai-khoan-premium/${p.slug}">
+          <img class="pm-watermark${p.mark ? " is-mark" : ""}" src="${escapeHtml(p.mark || p.logo)}" alt="" aria-hidden="true">
+          <img class="pm-logo" src="${escapeHtml(p.logo)}" alt="Logo ${escapeHtml(p.ten)}" width="88" height="88">
+          <div class="pm-card-text">
+            <span class="pm-kicker">Tài khoản</span>
+            <h2 class="pm-name">${escapeHtml(p.ten)}</h2>
+            <div class="pm-card-meta">${pmStatus(p)}${isFinite(min) ? `<span class="pm-from">Từ <b>${fmtPrice(min)}</b></span>` : ""}</div>
+          </div>
+        </a>`;
+      }).join("")}</div>`;
+  }
+
+  function pagePremiumDetail(p) {
+    document.title = "Tài khoản " + p.ten + " | Đảo Hóng Hớt";
+    const li = (arr) => (arr || []).map((x) => `<li>${escapeHtml(x)}</li>`).join("");
+    const feats = (p.tinhnang || []);
+    const featHtml = feats.length && typeof feats[0] === "object"
+      ? `<div class="pm-tiers">${feats.map((t) => `
+          <div class="pm-tier"><h3>${escapeHtml(t.ten)}</h3><ul class="pm-checks">${li(t.ds)}</ul>
+          ${t.ghichu ? `<p class="pm-note">${escapeHtml(t.ghichu)}</p>` : ""}</div>`).join("")}</div>`
+      : `<ul class="pm-checks">${li(feats)}</ul>`;
+    const boxes = [["Bảo hành", p.baohanh], ["Lưu ý", p.luuy], ["Hỗ trợ riêng", p.hotro]]
+      .filter(([, a]) => a && a.length)
+      .map(([h, a]) => `<div class="pm-box"><h3>${h}</h3><ul>${li(a)}</ul></div>`).join("");
+    const zalo = (typeof LIEN_HE_MUA !== "undefined" && LIEN_HE_MUA.zalo) || CONTACT_LINK;
+    const tele = (typeof LIEN_HE_MUA !== "undefined" && LIEN_HE_MUA.tele) || CONTACT_LINK;
+
+    app.innerHTML = `
+      <a class="pm-back" href="${hrefFor("tai-khoan-premium")}" data-route="tai-khoan-premium">← Tất cả tài khoản</a>
+      <article class="pm-detail" style="${pmVars(p)}">
+        <img class="pm-watermark${p.mark ? " is-mark" : ""}" src="${escapeHtml(p.mark || p.logo)}" alt="" aria-hidden="true">
+        <header class="pm-hero">
+          <img class="pm-logo" src="${escapeHtml(p.logo)}" alt="" width="88" height="88">
+          <div>
+            <span class="pm-kicker">Tài khoản</span>
+            <h1 class="pm-name">${escapeHtml(p.ten)}</h1>
+            ${pmStatus(p)}
+          </div>
+        </header>
+        <section class="pm-section"><h2>Tính năng</h2>${featHtml}</section>
+        <section class="pm-section"><h2>Các gói</h2>
+          <div class="pm-plans">${(p.goi || []).map((g) => `
+            <div class="pm-plan">
+              <div><h3>${escapeHtml(g.ten)}</h3>${g.mota ? `<p>${escapeHtml(g.mota)}</p>` : ""}</div>
+              <span class="pm-price">${escapeHtml(g.gia)}</span>
+            </div>`).join("")}</div>
+        </section>
+        ${boxes ? `<div class="pm-boxes">${boxes}</div>` : ""}
+        <div class="pm-cta">
+          <p class="pm-cta-title">${escapeHtml(p.nutmua || "Nhắn tin cho trưởng nhóm để đặt mua")}${p.conhang ? "" : " (đang hết hàng, nhắn để đặt trước)"}</p>
+          <div class="pm-cta-btns">
+            <a class="pm-btn" href="${escapeHtml(zalo)}" target="_blank" rel="noopener"><img src="img/premium/zalo.png" alt="" width="26" height="26"> Nhắn qua Zalo</a>
+            <a class="pm-btn" href="${escapeHtml(tele)}" target="_blank" rel="noopener"><img src="img/premium/telegram.png" alt="" width="26" height="26"> Nhắn qua Telegram</a>
+          </div>
+        </div>
+      </article>`;
+  }
+
   function page404() {
     document.title = "Không tìm thấy | Đảo Hóng Hớt";
     app.innerHTML = `
@@ -194,6 +276,8 @@
     else if (catMap[route]) pageCategory(catMap[route]);
     else if (route === "huong-dan") pageStatic("huong-dan", "Hướng dẫn");
     else if (route === "hoi-dap") pageStatic("hoi-dap", "Câu hỏi thường gặp");
+    else if (route === "tai-khoan-premium") pagePremium();
+    else if (route.startsWith("tai-khoan-premium/") && pmMap[route.slice(18)]) pagePremiumDetail(pmMap[route.slice(18)]);
     else page404();
 
     // Đánh dấu chuyên mục đang mở
@@ -219,7 +303,6 @@
     const a = e.target.closest("a[data-route]");
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
-    closeDrawer();
     closeSupport();
     closeCats();
     go(a.dataset.route);
@@ -252,7 +335,7 @@
     CATEGORIES.map((c) => `<a class="${cls}" style="--accent:${c.mau}" href="${hrefFor(c.slug)}" data-route="${c.slug}">${escapeHtml(c.ten)}</a>`).join("");
 
   $("#catBar").innerHTML = navLinks("drawer-link");
-  $("#drawerNav").innerHTML = navLinks("drawer-link");
+  $("#menuCats").innerHTML = navLinks("menu-cat");
   $("#footerCats").innerHTML = CATEGORIES.map((c) => `<li><a href="${hrefFor(c.slug)}" data-route="${c.slug}">${escapeHtml(c.ten)}</a></li>`).join("");
   $("#footerSocials").innerHTML = SOCIALS.map((s) => `<li><a href="${escapeHtml(s.link)}" target="_blank" rel="noopener">${escapeHtml(s.ten)} ↗</a></li>`).join("");
   $("#year").textContent = new Date().getFullYear();
@@ -260,11 +343,6 @@
   // Sửa href của các link nội bộ viết sẵn trong HTML cho đúng chế độ
   document.querySelectorAll("a[data-route]").forEach((a) => (a.href = hrefFor(a.dataset.route)));
 
-  const drawer = $("#drawer");
-  function closeDrawer() { if (drawer.open) drawer.close(); }
-  $("#openDrawer").addEventListener("click", () => drawer.showModal());
-  $("#closeDrawer").addEventListener("click", closeDrawer);
-  drawer.addEventListener("click", (e) => { if (e.target === drawer) closeDrawer(); });
 
   // Tiêu đề "Tin tức" -> xổ / thu danh sách chuyên mục
   const catToggle = $("#catToggle"), catPanel = $("#catPanel");
@@ -276,6 +354,16 @@
   });
   document.addEventListener("click", (e) => { if (!e.target.closest(".cat-wrap")) closeCats(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !catPanel.hidden) { closeCats(); catToggle.focus(); } });
+
+  // Trong menu ☰: bấm "Tin tức" / "Hỗ trợ" để xổ / thu mục con
+  document.querySelectorAll("button.menu-group").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const sub = document.getElementById(btn.getAttribute("aria-controls"));
+      sub.hidden = !sub.hidden;
+      btn.setAttribute("aria-expanded", String(!sub.hidden));
+    });
+  });
 
   const supportBtn = $("#supportBtn"), supportMenu = $("#supportMenu");
   function closeSupport() { supportMenu.hidden = true; supportBtn.setAttribute("aria-expanded", "false"); }

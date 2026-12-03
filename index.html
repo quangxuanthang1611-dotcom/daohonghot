@@ -22,10 +22,11 @@
   </script>
 
   <link rel="icon" href="img/logo.jpg">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/config.js" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=9">
+  <script src="js/config.js?v=9" defer></script>
   <script src="js/news.js" defer></script>
-  <script src="js/app.js" defer></script>
+  <script src="js/premium.js?v=9" defer></script>
+  <script src="js/app.js?v=9" defer></script>
 </head>
 
 <body>
@@ -33,9 +34,6 @@
   <!-- ================= HEADER ================= -->
   <header class="site-header">
     <div class="wrap header-row">
-      <button class="icon-btn menu-toggle" id="openDrawer" aria-label="Mở danh sách chuyên mục">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
 
       <a class="brand" href="./" data-route="">
         <img src="img/logo.jpg" alt="" width="36" height="36">
@@ -49,21 +47,30 @@
         </button>
       </form>
 
+      <!-- Nút ☰ (sát phải): menu gồm Tin tức (chuyên mục) + Hỗ trợ -->
       <div class="support">
-        <button class="support-btn" id="supportBtn" aria-expanded="false" aria-controls="supportMenu">Hỗ trợ ▾</button>
+        <button class="icon-btn menu-btn" id="supportBtn" aria-label="Mở menu" aria-expanded="false" aria-controls="supportMenu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
         <div class="support-menu" id="supportMenu" hidden>
-          <a href="huong-dan" data-route="huong-dan">Hướng dẫn</a>
-          <a href="hoi-dap" data-route="hoi-dap">Câu hỏi thường gặp</a>
-          <a id="contactLink" href="#" target="_blank" rel="noopener">Thông tin liên hệ ↗</a>
+          <button class="menu-group" aria-expanded="false" aria-controls="menuCats"><span>Tin tức</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="menu-sub" id="menuCats" hidden></div>
+          <a class="menu-group menu-link" href="tai-khoan-premium" data-route="tai-khoan-premium"><span>⭐ Tài khoản Premium</span></a>
+          <button class="menu-group" aria-expanded="false" aria-controls="menuHelp"><span>Hỗ trợ</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="menu-sub" id="menuHelp" hidden>
+            <a href="huong-dan" data-route="huong-dan">Hướng dẫn</a>
+            <a href="hoi-dap" data-route="hoi-dap">Câu hỏi thường gặp</a>
+            <a id="contactLink" href="#" target="_blank" rel="noopener">Thông tin liên hệ ↗</a>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Tiêu đề "Tin tức": bấm vào để xổ danh sách chuyên mục (tự sinh từ config.js) -->
-    <nav class="cat-bar" aria-label="Chuyên mục">
+    <!-- Tiêu đề "Danh sách": bấm vào để xổ danh sách chuyên mục (tự sinh từ config.js) -->
+    <nav class="cat-bar" aria-label="Chuyên mục" hidden>  <!-- tạm ẩn: xóa chữ hidden để hiện lại -->
       <div class="wrap cat-wrap">
         <button class="cat-toggle" id="catToggle" aria-expanded="false" aria-controls="catPanel">
-          <span>Tin tức</span>
+          <span>Danh sách</span>
           <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="cat-panel" id="catPanel" hidden>
@@ -72,15 +79,6 @@
       </div>
     </nav>
   </header>
-
-  <!-- Drawer danh sách (điện thoại) -->
-  <dialog class="drawer" id="drawer" aria-labelledby="drawerTitle">
-    <div class="drawer-head">
-      <h2 id="drawerTitle">Danh sách</h2>
-      <button class="icon-btn" id="closeDrawer" aria-label="Đóng">✕</button>
-    </div>
-    <nav class="drawer-nav" id="drawerNav"></nav>
-  </dialog>
 
   <!-- ================= NỘI DUNG ================= -->
   <main class="wrap" id="app" tabindex="-1"></main>
@@ -141,7 +139,7 @@
     <article class="static-page">
       <h1>Hướng dẫn</h1>
       <h2>Đọc tin</h2>
-      <p>Chọn chuyên mục trên thanh phía trên (hoặc bấm ☰ trên điện thoại). Bấm vào một tin để mở bài gốc trong tab mới.</p>
+      <p>Bấm nút ☰ ở góc phải phía trên để chọn chuyên mục. Bấm vào một tin để mở bài gốc trong tab mới.</p>
       <h2>Tìm tin</h2>
       <p>Gõ từ khóa vào ô tìm kiếm — gõ không dấu cũng được, ví dụ "trung so" sẽ ra "Trúng số".</p>
       <h2>Tham gia nhóm</h2>
